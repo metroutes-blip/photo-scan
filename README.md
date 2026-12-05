@@ -47,6 +47,8 @@ That writes `scan-20261205-1510.usdz` and `scan-20261205-1510_obj/` next to the 
 
 If the export came in several parts, pass them all: `photoscan scan-part1.zip scan-part2.zip`. A plain folder of photos works too.
 
+Different scans are never mixed together. `photoscan ~/Downloads/scan-*.zip` builds a separate model for each scan it finds, and combines only the `-part1`, `-part2`… pieces of the same export. Existing models are never overwritten: running again (say with `-d full`) writes `scan-…-full.usdz`, and a repeat run adds `-2`, `-3`… to the name.
+
 To run it from anywhere: `cp .build/release/photoscan /usr/local/bin/`.
 
 ## 3. Into Blender
