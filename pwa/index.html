@@ -30,7 +30,7 @@
           <li>Black or glossy parts scan badly. A light dusting of removable scanning spray or dry shampoo helps a lot.</li>
           <li>Fill most of the frame with the object, keep the same distance, and move about 15° between shots.</li>
           <li>Keep each shot overlapping the last one by 60–70%. More photos is better than fewer: aim for 60–120.</li>
-          <li>To capture the underside, finish the three rings, flip the object, and do another low and middle ring.</li>
+          <li>To capture the underside, finish the three rings, turn the object upside down (or on its side), tap <b>FLIP</b>, and do the Low and Mid rings again.</li>
         </ul>
       </details>
     </div>
@@ -42,7 +42,7 @@
     <div id="flash"></div>
 
     <header class="topbar">
-      <div class="count"><span id="shotCount">0</span> shots</div>
+      <div class="count"><span id="shotCount">0</span> shots <span id="passLabel" class="passlabel" hidden></span></div>
       <div class="rings">
         <span class="chip" data-ring="0">Low <b>0</b>/<i>24</i></span>
         <span class="chip" data-ring="1">Mid <b>0</b>/<i>24</i></span>
@@ -60,6 +60,7 @@
       <canvas id="radar" width="240" height="240" aria-label="Coverage"></canvas>
       <button id="btnShutter" class="shutter" aria-label="Take photo"></button>
       <div class="right">
+        <button id="btnFlip" class="toggle" aria-label="Object flipped: start new rings for the underside">FLIP</button>
         <button id="btnAuto" class="toggle" aria-pressed="false">AUTO</button>
         <button id="btnReview" class="thumb" aria-label="Review shots"><img id="lastThumb" alt=""></button>
       </div>

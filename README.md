@@ -14,7 +14,7 @@ The app is served at `https://<your-user>.github.io/<repo>/` (see *Hosting* belo
 3. Put the object on a patterned surface such as newspaper, in even light.
 4. **Low ring**: hold the phone nearly level and walk around the object, taking a shot every ~15°. Each shot fills a slot on the radar at the bottom left. Then do the **Mid** ring (tilted ~30° down) and the **High** ring (~60° down).
    *Auto* mode takes the shot for you when you reach an empty slot and hold still.
-5. For the underside, flip the object and do another low and middle ring.
+5. For the underside, turn the object upside down or on its side and tap **FLIP**. That starts a fresh set of Low and Mid rings for the flipped object and keeps the earlier shots. All shots go into the same export, and Object Capture stitches both sides together.
 6. **☰ → Export ZIP → Share / AirDrop** to send it to your Mac.
 
 Shots are saved on the phone as you go, so closing the app doesn't lose them. **☰ → New scan** clears them.

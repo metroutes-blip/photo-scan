@@ -92,6 +92,7 @@ const state = {
   heading: null,             // camera direction, degrees clockwise (relative frame of the device)
   pitchDown: null,           // degrees below horizontal
   heading0: null,            // heading of the first shot; coverage is relative to this
+  pass: 0,                   // 0 = upright; 1, 2… = after flipping the object to shoot its underside
   rotRate: 0,                // smoothed rotation speed, deg/s
   hasMotion: false,
   sharpNow: 0,
@@ -145,6 +146,10 @@ async function requestSensors() {
   window.addEventListener('deviceorientation', onOrientation);
   window.addEventListener('devicemotion', onMotion);
 }
+
+// After a flip the top is already covered, so only the Low and Mid rings are needed.
+const ringsNeeded = () => (state.pass > 0 ? [0, 1] : [0, 1, 2]);
+const ringTotal = (r) => RINGS[r].sectors;
 
 const hasOrientation = () => state.heading != null && state.pitchDown != null;
 const isSteady = () => !state.hasMotion || state.rotRate < STEADY_DEG_S;
@@ -284,7 +289,7 @@ async function capture({ frames = 4, silent = false } = {}) {
 
     const meta = {
       ts: Date.now(), w, h, ring, sector, blurry,
-      heading: rel, pitchDown: state.pitchDown, sharp: bestSharp, mode: state.mode, thumb,
+      heading: rel, pitchDown: state.pitchDown, sharp: bestSharp, mode: state.mode, pass: state.pass, thumb,
     };
     const id = await db.put({ ...meta, blob });
     meta.id = id;
@@ -329,10 +334,13 @@ function autoTick() {
 // ---------- UI rendering ----------
 function renderCounts() {
   $('#shotCount').textContent = state.shots.length;
+  $('#passLabel').textContent = state.pass > 0 ? `Flip ${state.pass}` : '';
+  $('#passLabel').hidden = state.pass === 0;
   const current = ringFor(state.pitchDown);
   document.querySelectorAll('.chip').forEach((chip) => {
     const r = +chip.dataset.ring;
     const n = state.covered[r].size, total = RINGS[r].sectors;
+    chip.hidden = !ringsNeeded().includes(r);
     chip.querySelector('b').textContent = n;
     chip.querySelector('i').textContent = total;
     chip.classList.toggle('done', n >= total);
@@ -353,8 +361,12 @@ function hintText() {
   if (!isSteady()) return 'Hold still';
   if (state.sharpHist.length > 5 && sharpScore(state.sharpNow) < SHARP_OK) return 'Blurry: hold steady, step back a little';
   const ring = ringFor(state.pitchDown);
-  const nextRing = RINGS.findIndex((r, i) => state.covered[i].size < r.sectors);
-  if (nextRing === -1) return 'All rings covered. Flip the object for the bottom, or export.';
+  const nextRing = ringsNeeded().find((i) => state.covered[i].size < ringTotal(i)) ?? -1;
+  if (nextRing === -1) {
+    return state.pass === 0
+      ? 'All rings covered. For the bottom: flip the object, then tap FLIP'
+      : 'Underside covered. Export, or FLIP again for another side';
+  }
   if (state.mode === 'turntable') {
     if (state.covered[ring].size >= RINGS[ring].sectors) return `${RINGS[ring].name} done. Next: ${RINGS[nextRing].name} (${RINGS[nextRing].tip})`;
     return state.auto ? 'Auto: turn the object a little after each flash' : 'Turn the object ~15° between shots';
@@ -433,7 +445,7 @@ function openReview() {
     img.src = thumbURL(s);
     img.loading = 'lazy';
     const label = document.createElement('span');
-    label.textContent = `${i + 1} · ${RINGS[s.ring].name}`;
+    label.textContent = `${i + 1} · ${RINGS[s.ring].name}${s.pass ? ` · F${s.pass}` : ''}`;
     cell.append(img, label);
     cell.onclick = () => {
       if (marked.has(s.id)) marked.delete(s.id); else marked.add(s.id);
@@ -461,7 +473,7 @@ async function deleteMarked() {
 
 function rebuildCoverage() {
   state.covered = RINGS.map(() => new Set());
-  for (const s of state.shots) if (!s.blurry) state.covered[s.ring].add(s.sector);
+  for (const s of state.shots) if (!s.blurry && (s.pass || 0) === state.pass) state.covered[s.ring].add(s.sector);
 }
 
 // ---------- Export ----------
@@ -484,7 +496,7 @@ async function exportZip() {
     app: 'PhotoScan', created: new Date().toISOString(), mode: state.mode,
     camera: $('#camInfo').textContent,
     shots: shots.map((s, i) => ({
-      file: `IMG_${String(i + 1).padStart(4, '0')}.jpg`, ring: RINGS[s.ring].name, sector: s.sector,
+      file: `IMG_${String(i + 1).padStart(4, '0')}.jpg`, pass: s.pass || 0, ring: RINGS[s.ring].name, sector: s.sector,
       heading: s.heading, pitchDown: s.pitchDown, width: s.w, height: s.h, blurry: s.blurry, time: new Date(s.ts).toISOString(),
     })),
   };
@@ -530,6 +542,18 @@ async function exportZip() {
   });
 }
 
+function flipPass() {
+  if (!state.shots.some((s) => (s.pass || 0) === state.pass)) {
+    toast('Take the upright rings first, then flip the object.');
+    return;
+  }
+  state.pass += 1;
+  state.heading0 = null;          // the new rings start from wherever you take the first flipped shot
+  rebuildCoverage();
+  renderCounts();
+  toast('Flipped: lay the object upside down or on its side, then do the Low and Mid rings again.', 4000);
+}
+
 async function newScan() {
   if (!confirm(`Delete all ${state.shots.length} shots and start a new scan?`)) return;
   await db.clear();
@@ -537,6 +561,7 @@ async function newScan() {
   state.thumbURLs.clear();
   state.shots = [];
   state.heading0 = null;
+  state.pass = 0;
   rebuildCoverage();
   renderCounts();
   $('#menu').hidden = true;
@@ -584,6 +609,7 @@ async function start() {
 async function init() {
   await db.open();
   state.shots = await db.allMeta();
+  state.pass = state.shots.reduce((m, s) => Math.max(m, s.pass || 0), 0);
   rebuildCoverage();
   if (state.shots.length) {
     const note = $('#resumeNote');
@@ -613,6 +639,7 @@ async function init() {
   $('#btnExport').onclick = exportZip;
   $('#btnCloseExport').onclick = () => ($('#exporter').hidden = true);
   $('#btnNew').onclick = newScan;
+  $('#btnFlip').onclick = flipPass;
   $('#selMode').onchange = (e) => setMode(e.target.value);
   $('#selLens').onchange = async (e) => {
     localStorage.setItem('lens', e.target.value);

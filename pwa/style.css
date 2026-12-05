@@ -45,6 +45,7 @@ code { background: #2c2c2e; padding: 1px 5px; border-radius: 5px; }
   display: flex; align-items: center; gap: 8px; background: linear-gradient(#000c, #0000);
 }
 .count { font-weight: 600; white-space: nowrap; }
+.passlabel { margin-left: 4px; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--accent); color: #000; }
 .rings { flex: 1; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .chip { font-size: 13px; padding: 4px 8px; border-radius: 99px; background: #0008; border: 1px solid #fff4; }
 .chip b { font-weight: 700; }
