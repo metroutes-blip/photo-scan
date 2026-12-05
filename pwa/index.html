@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PhotoScan">
+  <meta name="theme-color" content="#000000">
+  <title>PhotoScan</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Start screen -->
+  <section id="start" class="screen">
+    <div class="start-inner">
+      <img src="icons/icon-192.png" alt="" class="logo">
+      <h1>PhotoScan</h1>
+      <p>Guided photo capture for 3D models. Walk around the object in three passes (low, middle, high) and let the rings fill in.</p>
+      <button id="btnStart" class="primary">Start camera</button>
+      <p id="resumeNote" class="muted" hidden></p>
+      <details class="tips">
+        <summary>Tips for a good scan</summary>
+        <ul>
+          <li>Put the object on a patterned surface (newspaper works) with even, diffuse light. Avoid hard shadows and the sun.</li>
+          <li>Black or glossy parts scan badly. A light dusting of removable scanning spray or dry shampoo helps a lot.</li>
+          <li>Fill most of the frame with the object, keep the same distance, and move about 15° between shots.</li>
+          <li>Keep each shot overlapping the last one by 60–70%. More photos is better than fewer: aim for 60–120.</li>
+          <li>To capture the underside, finish the three rings, flip the object, and do another low and middle ring.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- Camera screen -->
+  <section id="camera" class="screen" hidden>
+    <video id="video" playsinline muted autoplay></video>
+    <div id="flash"></div>
+
+    <header class="topbar">
+      <div class="count"><span id="shotCount">0</span> shots</div>
+      <div class="rings">
+        <span class="chip" data-ring="0">Low <b>0</b>/<i>24</i></span>
+        <span class="chip" data-ring="1">Mid <b>0</b>/<i>24</i></span>
+        <span class="chip" data-ring="2">High <b>0</b>/<i>12</i></span>
+      </div>
+      <button id="btnMenu" class="icon" aria-label="Menu">☰</button>
+    </header>
+
+    <div class="status">
+      <div class="meter"><div id="sharpBar"></div></div>
+      <div id="hint">Point at the object</div>
+    </div>
+
+    <footer class="bottombar">
+      <canvas id="radar" width="240" height="240" aria-label="Coverage"></canvas>
+      <button id="btnShutter" class="shutter" aria-label="Take photo"></button>
+      <div class="right">
+        <button id="btnAuto" class="toggle" aria-pressed="false">AUTO</button>
+        <button id="btnReview" class="thumb" aria-label="Review shots"><img id="lastThumb" alt=""></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- Menu sheet -->
+  <div id="menu" class="sheet" hidden>
+    <div class="sheet-inner">
+      <h2>Scan</h2>
+      <label class="row">Mode
+        <select id="selMode">
+          <option value="walk">Walk around the object</option>
+          <option value="turntable">Object on a turntable</option>
+        </select>
+      </label>
+      <label class="row">Camera
+        <select id="selLens"></select>
+      </label>
+      <label class="row" id="rowInterval">Turntable interval
+        <select id="selInterval">
+          <option value="1000">1 s</option>
+          <option value="1500" selected>1.5 s</option>
+          <option value="2000">2 s</option>
+          <option value="3000">3 s</option>
+        </select>
+      </label>
+      <label class="row check"><input type="checkbox" id="chkSkipBlurry" checked> Leave blurry shots out of the export</label>
+      <p id="camInfo" class="muted"></p>
+      <button id="btnExport" class="primary">Export ZIP</button>
+      <button id="btnReview2">Review shots</button>
+      <button id="btnNew" class="danger">New scan (delete all shots)</button>
+      <button id="btnCloseMenu">Close</button>
+    </div>
+  </div>
+
+  <!-- Review grid -->
+  <div id="review" class="sheet" hidden>
+    <div class="sheet-inner wide">
+      <h2>Review <span class="muted" id="reviewCount"></span></h2>
+      <p class="muted">Tap a shot to mark it for deletion. Red border = looked blurry.</p>
+      <div id="grid"></div>
+      <div class="actions">
+        <button id="btnDeleteMarked" class="danger">Delete marked</button>
+        <button id="btnCloseReview">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export sheet -->
+  <div id="exporter" class="sheet" hidden>
+    <div class="sheet-inner">
+      <h2>Export</h2>
+      <p id="exportStatus">Preparing…</p>
+      <div id="exportParts"></div>
+      <p class="muted">AirDrop the ZIP to your Mac, then run <code>photoscan</code> on it.</p>
+      <button id="btnCloseExport">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="zip.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
