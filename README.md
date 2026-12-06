@@ -20,7 +20,7 @@ The app is served at `https://<your-user>.github.io/<repo>/` (see *Hosting* belo
 Shots are saved on the phone as you go, so closing the app doesn't lose them. **☰ → New scan** clears them.
 
 Other options in **☰**:
-- **Object on a turntable**: the phone stays still and you turn the object. Auto mode then takes a shot every 1–3 s.
+- **Object on a turntable**: the phone stays still and you turn the object. Auto mode then takes a shot every 1–3 s. This **needs a plain, solid-colour backdrop**, because a still background confuses the reconstruction. Put any pattern (newspaper) on the turntable so it turns with the object, and use soft light from several sides. Without a backdrop, walk around the object instead.
 - **Camera**: the app picks the plain wide *Back Camera*, because the Dual and Triple cameras switch lenses mid-scan, which confuses the reconstruction.
 - **Review shots** lets you delete bad shots. Shots with a red border looked blurry, and they're left out of the export by default.
 

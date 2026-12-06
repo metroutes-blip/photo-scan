@@ -369,6 +369,7 @@ function hintText() {
   }
   if (state.mode === 'turntable') {
     if (state.covered[ring].size >= RINGS[ring].sectors) return `${RINGS[ring].name} done. Next: ${RINGS[nextRing].name} (${RINGS[nextRing].tip})`;
+    if (!state.shots.some((s) => (s.pass || 0) === state.pass)) return 'Plain backdrop behind the object? Then take the first shot';
     return state.auto ? 'Auto: turn the object a little after each flash' : 'Turn the object ~15° between shots';
   }
   if (!hasOrientation()) return 'No motion sensors: coverage is counted per shot';
@@ -640,7 +641,12 @@ async function init() {
   $('#btnCloseExport').onclick = () => ($('#exporter').hidden = true);
   $('#btnNew').onclick = newScan;
   $('#btnFlip').onclick = flipPass;
-  $('#selMode').onchange = (e) => setMode(e.target.value);
+  $('#selMode').onchange = (e) => {
+    setMode(e.target.value);
+    if (e.target.value === 'turntable') {
+      toast('Turntable needs a plain, solid-colour backdrop behind the object. Anything still in the background confuses the 3D model. Put the newspaper on the turntable so it turns with the object.', 7000);
+    }
+  };
   $('#selLens').onchange = async (e) => {
     localStorage.setItem('lens', e.target.value);
     try { await startCamera(e.target.value); } catch (err) { toast('Could not switch camera: ' + err.message, 4000); }

@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when any file changes.
-const VERSION = 'photoscan-v2';
+const VERSION = 'photoscan-v3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'zip.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
